@@ -39,6 +39,9 @@ command -v fnm > /dev/null && eval "$(fnm env --use-on-cd --version-file-strateg
 # Docker Desktop.
 path+=("$HOME/.docker/bin")
 
+# T3 Code desktop app: its launcher for the bundled t3 CLI.
+path+=("$HOME/.t3/bin")
+
 # Make sure SSH_AUTH_SOCK is populated even when a shell is spawned without
 # inheriting it (tmux panes, Claude Code's bash tool). Prefer the launchd
 # managed socket, then whatever the tmux server holds, then a long lived agent

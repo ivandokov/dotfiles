@@ -238,3 +238,15 @@ kept, so a stopped compose project comes back with its data on the next `up`. Th
 `com.ivan.docker-prune` LaunchAgent starts it hourly. The script does nothing unless
 Docker Desktop is running and 20 hours have passed since the last prune, which a stamp
 file in `~/Library/Caches` records. Output goes to `/tmp/docker-prune.out`.
+
+# T3 Code keepalive
+
+`t3code-keepalive.sh` reopens T3 Code when it crashes. The `com.ivan.t3code-keepalive`
+LaunchAgent keeps it running for the whole login session. It follows the app's main
+process, and when that exits it reads how it ended from the system log. Quitting the app
+is a clean exit with code 0 and is left alone, so the app stays closed when I close it.
+Any other exit code, or death by a signal, reopens it. That includes a force quit.
+
+Three crashes in a row, each within a minute of starting, stop the reopening until the app
+is started by hand, so a crash on startup cannot loop. The app is not started at login.
+Output goes to `/tmp/t3code-keepalive.out`, one line per exit with its cause.

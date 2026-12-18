@@ -208,3 +208,33 @@ rm ~/Library/LaunchAgents/com.ivan.tm-exclude.plist
 ---
 
 *Inspired by [Dries Vints](https://github.com/driesvints/dotfiles) and [Freek Van der Herten](https://github.com/freekmurze/dotfiles).*
+
+# T3 Code worktree cleanup
+
+`t3-worktree-janitor.sh` keeps the T3 Code worktrees in `~/.t3/worktrees` from filling
+the disk. It runs daily at 12:30 via the `com.ivan.t3-worktree-janitor` LaunchAgent, and
+a missed run happens on the next wake. Run it with `--dry-run` to see what it would do.
+
+A worktree counts as idle from the last change to a file outside `node_modules`, or to its
+HEAD, index or reflog in the parent repository. Directory times are ignored because
+deleting `node_modules` updates them. After 3 idle days its `node_modules` directories are
+deleted, and `pnpm install` restores them. After 14 idle days the worktree is deleted and
+pruned from its parent repository. The branch stays in the parent, and uncommitted changes
+are first saved to `~/.t3/worktree-archive/<project>/<worktree>-<date>` as a patch plus a
+tarball of untracked files. A worktree whose parent repository no longer exists is
+deleted without that step. The thresholds are `NM_DAYS` and `REMOVE_DAYS` at the top of
+the script.
+
+pnpm on macOS imports packages as APFS clones of its store, so deleting `node_modules`
+frees only what differs from the store, such as postinstall output. `du` counts clones
+in full and overstates what any deletion here gives back. Output goes to
+`/tmp/t3-worktree-janitor.out`.
+
+# Docker prune
+
+`docker-prune.sh` runs `docker system prune --all` once a day. That removes stopped
+containers, unused networks, images no container uses, and the build cache. Volumes are
+kept, so a stopped compose project comes back with its data on the next `up`. The
+`com.ivan.docker-prune` LaunchAgent starts it hourly. The script does nothing unless
+Docker Desktop is running and 20 hours have passed since the last prune, which a stamp
+file in `~/Library/Caches` records. Output goes to `/tmp/docker-prune.out`.
